@@ -14,12 +14,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Pre-load the Sentence-Transformer model at startup
-    logger.info("Pre-loading Sentence-Transformer model...")
-    try:
-        semantic_similarity.get_model()
-    except Exception as e:
-        logger.warning(f"Could not pre-load model: {e}")
+    logger.info("Starting Python AI service (Lightweight NLP mode)...")
     yield
     logger.info("Shutting down Python AI service.")
 
