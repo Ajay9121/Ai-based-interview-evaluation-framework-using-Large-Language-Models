@@ -48,6 +48,14 @@
             <version>3.44.1.0</version>
         </dependency>
 
+        <!-- PostgreSQL JDBC Driver -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+
         <!-- Hibernate Community Dialects (includes SQLiteDialect) -->
         <dependency>
             <groupId>org.hibernate.orm</groupId>
