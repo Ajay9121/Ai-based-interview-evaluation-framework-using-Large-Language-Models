@@ -20,10 +20,10 @@ interface LocalInterview {
 }
 
 const recommendationColor = (rec?: string) => {
-  if (rec === 'Hire')    return { bg: '#dcfce7', color: '#16a34a' };
+  if (rec === 'Hire') return { bg: '#dcfce7', color: '#16a34a' };
   if (rec === 'On Hold') return { bg: '#fef9c3', color: '#b45309' };
-  if (rec === 'Reject')  return { bg: '#fee2e2', color: '#dc2626' };
-  return                        { bg: '#f3f4f6', color: '#6b7280' };
+  if (rec === 'Reject') return { bg: '#fee2e2', color: '#dc2626' };
+  return { bg: '#f3f4f6', color: '#6b7280' };
 };
 
 const scoreColor = (score: number) => {
@@ -42,7 +42,7 @@ const readHistory = (): LocalInterview[] => {
 
 const CandidateDashboard: React.FC = () => {
   const navigate = useNavigate();
-  const [user, setUser]       = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [history, setHistory] = useState<LocalInterview[]>([]);
 
   useEffect(() => {
@@ -55,18 +55,18 @@ const CandidateDashboard: React.FC = () => {
   const refresh = () => setHistory(readHistory());
 
   // ── Derived stats ────────────────────────────────────────────────────────
-  const scored     = history.filter(h => h.finalScore > 0);
-  const avgScore   = scored.length ? Math.round(scored.reduce((s, h) => s + h.finalScore, 0) / scored.length) : null;
-  const bestScore  = scored.length ? Math.max(...scored.map(h => h.finalScore))                               : null;
-  const lastDate   = history.length
+  const scored = history.filter(h => h.finalScore > 0);
+  const avgScore = scored.length ? Math.round(scored.reduce((s, h) => s + h.finalScore, 0) / scored.length) : null;
+  const bestScore = scored.length ? Math.max(...scored.map(h => h.finalScore)) : null;
+  const lastDate = history.length
     ? (() => { try { return new Date(history[0].date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return '—'; } })()
     : null;
 
   const stats = [
-    { icon: '🎤', label: 'Total Interviews', value: history.length      },
-    { icon: '📊', label: 'Avg Score',        value: avgScore  !== null ? `${avgScore}/100`  : '—' },
-    { icon: '🏆', label: 'Best Score',       value: bestScore !== null ? `${bestScore}/100` : '—' },
-    { icon: '📅', label: 'Last Interview',   value: lastDate ?? '—' },
+    { icon: '🎤', label: 'Total Interviews', value: history.length },
+    { icon: '📊', label: 'Avg Score', value: avgScore !== null ? `${avgScore}/100` : '—' },
+    { icon: '🏆', label: 'Best Score', value: bestScore !== null ? `${bestScore}/100` : '—' },
+    { icon: '📅', label: 'Last Interview', value: lastDate ?? '—' },
   ];
 
   const last = history[0] ?? null;            // most recent interview
@@ -135,8 +135,10 @@ const CandidateDashboard: React.FC = () => {
             <div style={{ padding: '20px 24px' }}>
 
               {/* Last interview score header */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20,
-                            background: '#f8fafc', borderRadius: 10, padding: '14px 18px' }}>
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20,
+                background: '#f8fafc', borderRadius: 10, padding: '14px 18px'
+              }}>
                 <div style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '2rem', fontWeight: 800, color: scoreColor(last.finalScore) }}>
                     {last.finalScore}<span style={{ fontSize: '1rem', color: '#9ca3af' }}>/100</span>
@@ -222,9 +224,11 @@ const CandidateDashboard: React.FC = () => {
               {history.slice(0, 5).map((item, idx) => {
                 const rs = recommendationColor(item.recommendation);
                 return (
-                  <div key={item.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                                              background: idx === 0 ? '#f0f9ff' : '#f9fafb',
-                                              borderRadius: 8, padding: '10px 14px', border: '1px solid #e5e7eb' }}>
+                  <div key={item.id} style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    background: idx === 0 ? '#f0f9ff' : '#f9fafb',
+                    borderRadius: 8, padding: '10px 14px', border: '1px solid #e5e7eb'
+                  }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       {idx === 0 && <span style={{ fontSize: '0.7rem', background: '#dbeafe', color: '#1d4ed8', padding: '2px 6px', borderRadius: 4, fontWeight: 600 }}>Latest</span>}
                       <span style={{ fontSize: '0.82rem', color: '#6b7280' }}>
@@ -253,9 +257,9 @@ const CandidateDashboard: React.FC = () => {
             <div className="dash-howto-grid">
               {[
                 { icon: '📁', title: 'Upload Resume', desc: 'Tailor questions to your profile (optional)' },
-                { icon: '🔊', title: 'AI Speaks',     desc: 'Listen carefully to each question' },
-                { icon: '🎤', title: 'You Answer',    desc: 'Mic opens automatically — fully hands-free' },
-                { icon: '📊', title: 'Get Report',    desc: 'Detailed feedback & score at the end' },
+                { icon: '🔊', title: 'AI Speaks', desc: 'Listen carefully to each question' },
+                { icon: '🎤', title: 'You Answer', desc: 'Mic opens automatically — fully hands-free' },
+                { icon: '📊', title: 'Get Report', desc: 'Detailed feedback & score at the end' },
               ].map(s => (
                 <div key={s.title} className="dash-howto-step">
                   <div className="dash-howto-icon">{s.icon}</div>

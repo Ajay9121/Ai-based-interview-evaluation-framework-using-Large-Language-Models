@@ -25,6 +25,11 @@ public class PythonAIClient {
     @Value("${app.python-ai.base-url}")
     private String pythonAiBaseUrl;
 
+    private String getBaseUrl() {
+        if (pythonAiBaseUrl == null) return "http://localhost:8000";
+        return pythonAiBaseUrl.replaceAll("/+$", "");
+    }
+
     @SuppressWarnings("unchecked")
     public Map<String, Object> parseResume(MultipartFile file) {
         try {
@@ -39,7 +44,7 @@ public class PythonAIClient {
             });
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, headers);
             ResponseEntity<Map> response = restTemplate.postForEntity(
-                    pythonAiBaseUrl + "/parse_resume", requestEntity, Map.class);
+                    getBaseUrl() + "/parse_resume", requestEntity, Map.class);
             return response.getBody() != null ? response.getBody() : Map.of();
         } catch (IOException e) {
             log.error("Error sending resume to Python AI: {}", e.getMessage());
@@ -63,7 +68,7 @@ public class PythonAIClient {
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
 
             ResponseEntity<List> response = restTemplate.postForEntity(
-                    pythonAiBaseUrl + "/generate_questions", entity, List.class);
+                    getBaseUrl() + "/generate_questions", entity, List.class);
             return response.getBody() != null ? response.getBody() : fallbackQuestions(skills);
         } catch (Exception e) {
             log.error("Python AI unavailable for question generation: {}", e.getMessage());
@@ -82,7 +87,7 @@ public class PythonAIClient {
             HttpEntity<Map<String, String>> entity = new HttpEntity<>(request, headers);
 
             ResponseEntity<Map> response = restTemplate.postForEntity(
-                    pythonAiBaseUrl + "/evaluate_semantic", entity, Map.class);
+                    getBaseUrl() + "/evaluate_semantic", entity, Map.class);
             if (response.getBody() != null && response.getBody().containsKey("score")) {
                 Object score = response.getBody().get("score");
                 return score instanceof Number ? ((Number) score).doubleValue() : 0.0;
@@ -102,11 +107,11 @@ public class PythonAIClient {
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
 
             ResponseEntity<Map> response = restTemplate.postForEntity(
-                    pythonAiBaseUrl + "/generate_feedback", entity, Map.class);
-            return response.getBody() != null ? response.getBody() : defaultFeedback();
+                    getBaseUrl() + "/generate_feedback", entity, Map.class);
+            return response.getBody() != null ? response.getBody() : defaultFeedback(qaData);
         } catch (Exception e) {
             log.error("Python AI unavailable for feedback generation: {}", e.getMessage());
-            return defaultFeedback();
+            return defaultFeedback(qaData);
         }
     }
 
@@ -121,7 +126,7 @@ public class PythonAIClient {
             });
             HttpEntity<MultiValueMap<String, Object>> entity = new HttpEntity<>(body, headers);
             ResponseEntity<Map> response = restTemplate.postForEntity(
-                    pythonAiBaseUrl + "/transcribe", entity, Map.class);
+                    getBaseUrl() + "/transcribe", entity, Map.class);
             if (response.getBody() != null) {
                 return (String) response.getBody().getOrDefault("transcript", "");
             }
@@ -214,12 +219,33 @@ public class PythonAIClient {
         return questions;
     }
 
-    private Map<String, Object> defaultFeedback() {
+    private Map<String, Object> defaultFeedback(List<Map<String, Object>> qaData) {
+        double avgScore = 0.0;
+        if (qaData != null && !qaData.isEmpty()) {
+            double sum = 0.0;
+            for (Map<String, Object> item : qaData) {
+                Object scoreObj = item.get("score");
+                if (scoreObj instanceof Number) {
+                    sum += ((Number) scoreObj).doubleValue();
+                }
+            }
+            avgScore = Math.round((sum / qaData.size()) * 10.0) / 10.0;
+        }
+
+        String recommendation;
+        if (avgScore >= 70.0) {
+            recommendation = "Hire";
+        } else if (avgScore >= 40.0) {
+            recommendation = "On Hold";
+        } else {
+            recommendation = "Reject";
+        }
+
         return Map.of(
-                "strengths", List.of("Demonstrated knowledge of the subject"),
-                "areas_for_improvement", List.of("Could provide more detailed answers"),
-                "final_score", 50.0,
-                "recommendation", "On Hold"
+                "strengths", List.of("Completed automated interview questions"),
+                "areas_for_improvement", List.of("Provide more detailed and comprehensive answers"),
+                "final_score", avgScore,
+                "recommendation", recommendation
         );
     }
 }
